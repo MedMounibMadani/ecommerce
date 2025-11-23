@@ -1,0 +1,17 @@
+# Java
+*.class
+*.jar
+*.war
+*.ear
+target/
+
+# IDEs
+.idea/
+*.iml
+*.vscode/
+
+# Logs
+*.log
+
+# Docker
+*.env

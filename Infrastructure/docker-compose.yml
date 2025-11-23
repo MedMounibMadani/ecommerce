@@ -1,0 +1,39 @@
+services:
+  config:
+    build:
+      context: ../Config
+      dockerfile: Dockerfile
+    container_name: config
+    ports:
+      - "8888:8888"
+    restart: unless-stopped
+    networks:
+      - ecommerce
+  discovery:
+    build:
+      context: ../Discovery
+      dockerfile: Dockerfile
+    container_name: discovery
+    ports:
+      - "8761:8761"
+    restart: unless-stopped
+    depends_on:
+      - config
+    networks:
+      - ecommerce
+  gateway:
+    build:
+      context: ../Gateway
+      dockerfile: Dockerfile
+    container_name: gateway
+    ports:
+      - "8070:8070"
+    restart: unless-stopped
+    depends_on:
+      - config
+      - discovery
+    networks:
+      - ecommerce
+networks:
+  ecommerce:
+    driver: bridge
