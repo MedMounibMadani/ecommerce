@@ -34,6 +34,44 @@ services:
       - discovery
     networks:
       - ecommerce
+  auth-service:
+    build:
+      context: ../AuthService
+      dockerfile: Dockerfile
+    container_name: auth-service
+    ports:
+      - "8071:8071"
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL:  "jdbc:mysql://ecommerce-mysql:3306/${DB_DATABASE}?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC"
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SECRET_TOKEN: ${SECRET_TOKEN}
+      TOKEN_EXPIRATION_MS: ${TOKEN_EXPIRATION_MS}
+      REFRESH_TOKEN_EXPIRATION_MS: ${REFRESH_TOKEN_EXPIRATION_MS}
+    depends_on:
+      - config
+      - ecommerce-mysql
+    networks:
+      - ecommerce
+  ecommerce-mysql:
+    image: mysql:8.0
+    container_name: ecommerce-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3308:3306"
+    command: [ 'mysqld', '--port=3306', '--default-authentication-plugin=mysql_native_password' ]
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - ecommerce
 networks:
   ecommerce:
     driver: bridge
+volumes:
+  mysql_data:
+    driver: local
