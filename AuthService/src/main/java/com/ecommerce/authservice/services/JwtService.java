@@ -32,8 +32,11 @@ public class JwtService {
         Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
 
         return Jwts.builder()
-                .setSubject(user.getEmail())
+                .setSubject(user.getId())
+                .claim("email", user.getEmail())       
                 .claim("role", user.getRole().name())
+                .claim("firstName", user.getFirstName())
+                .claim("lastName", user.getLastName())
                 .setIssuedAt(now)
                 .setExpiration(expiryDate)
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
@@ -52,16 +55,28 @@ public class JwtService {
         }
     }
 
-    public String getUsernameFromToken(String token) {
+    public Long getUserIdFromToken(String token) {
         Claims claims = Jwts.parserBuilder()
                 .setSigningKey(getSigningKey())
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
 
-        return claims.getSubject();
+        return Long.parseLong(claims.getSubject()); 
     }
 
+    public String getFullNameFromToken(String token) {
+        Claims claims = Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+
+        String firstName = claims.get("firstName", String.class);
+        String lastName = claims.get("lastName", String.class);
+
+        return firstName + " " + lastName;
+    }
 
     public String getUserRoleFromToken(String token) {
         Claims claims = Jwts.parserBuilder()

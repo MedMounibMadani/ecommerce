@@ -59,10 +59,8 @@ public class AuthController {
      */
     @PostMapping("/logout")
     public ResponseEntity<String> logout() {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        if (principal instanceof User user) {
-            refreshTokenService.deleteByUser(user);
-        }
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        refreshTokenService.deleteByUser(user);
         SecurityContextHolder.clearContext();
         return ResponseEntity.ok("Logout successful");
     }
