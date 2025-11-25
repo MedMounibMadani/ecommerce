@@ -32,7 +32,7 @@ public class JwtService {
         Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
 
         return Jwts.builder()
-                .setSubject(user.getId())
+                .setSubject(user.getId().toString())
                 .claim("email", user.getEmail())       
                 .claim("role", user.getRole().name())
                 .claim("firstName", user.getFirstName())
